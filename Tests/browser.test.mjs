@@ -75,6 +75,14 @@ const style = (page, selector, property, pseudo) => page.evaluate(
   ([selector, property, pseudo]) => getComputedStyle(document.querySelector(selector), pseudo).getPropertyValue(property),
   [selector, property, pseudo]);
 
+/** Waits until no color is on its way to another one. A busy machine needs longer than the transition. */
+async function settled(page) {
+  for (let quiet = 0; quiet < 3;) {
+    await page.waitForTimeout(150);
+    quiet = await page.evaluate(() => document.getAnimations().length) ? 0 : quiet + 1;
+  }
+}
+
 async function assertReadable(page, selector, background) {
   const [fore, back] = [C.parse(await style(page, selector, 'color')), C.parse(await style(page, background, 'background-color'))];
   assert.ok(C.luminance(back) < .1, `${background} is bright: ${C.css(back)}`);
@@ -124,11 +132,11 @@ describe(isWebKit ? 'Pages in WebKit' : 'Pages with the extension in Chromium', 
   });
 
   it('follows a page that changes its colors, also with transitions', async () => {
-    await page.waitForTimeout(500); // the first change has a transition as well
+    await settled(page); // the first change has a transition as well
     const first = await style(page, '#theme', 'background-color');
     for (const theme of ['warm', 'night', '']) {
       await page.evaluate(theme => { document.querySelector('#theme').className = `theme ${theme}`; }, theme);
-      await page.waitForTimeout(700);
+      await settled(page);
       await assertReadable(page, '#theme', '#theme');
       const color = await style(page, '#theme', 'background-color');
       if (theme === 'night') assert.equal(color, 'rgb(0, 0, 0)');
