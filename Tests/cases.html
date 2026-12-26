@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LumaShade cases</title>
+<style>
+  body { margin: 0; padding: 28px; background: #fff; color: #242424; font: 18px -apple-system, BlinkMacSystemFont, sans-serif }
+  header { display: flex; gap: 28px; padding: 20px 0; border-bottom: 1px solid #ddd }
+  input { border: 0; background: #f4f4f4; padding: 14px 20px }
+  .modern { background: oklch(97% 0.01 250); color: oklch(30% 0.03 250) }
+  .gradient { background-image: linear-gradient(#ffffff, #e8eefc); color: #1c2433 }
+  .art { height: 60px; background-image: linear-gradient(90deg, #ffe29a, #ff9a8b) }
+  .photo { background: url("photo.svg") center / cover; color: #102030 }
+  .theme { background: #ffffff; color: #222222; transition: background-color .2s, color .2s }
+  .theme.warm { background: #ffe9c9; color: #4a2c00 }
+  .theme.night { background: #000000; color: #ffffff }
+  #marker { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1a8917 }
+</style>
+</head>
+<body>
+  <header id="header">
+    <svg id="wordmark" width="120" height="40" viewBox="0 0 120 40"><path d="M8 7h12l13 27L46 7h12v32H8z" fill="#242424"/></svg>
+    <svg id="multicolor" width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#257de1"/><circle cx="24" cy="24" r="9" fill="#ffbf52"/></svg>
+    <input id="search" type="search" placeholder="Search">
+  </header>
+  <p id="text">Text with <a id="link" href="#" style="color: #1854a8">a link</a> and a marker <span id="marker"></span></p>
+  <p id="modern" class="modern">Colors in oklch</p>
+  <p id="gradient" class="gradient">Text on a <b id="on-gradient">bright gradient</b></p>
+  <div id="art" class="art"></div>
+  <p id="photo" class="photo">Text on a <b id="on-photo">photo</b></p>
+  <p id="theme" class="theme">A part with its own themes</p>
+</body>
+</html>

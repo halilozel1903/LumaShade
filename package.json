@@ -1,0 +1,17 @@
+{
+  "name": "lumashade",
+  "version": "1.3.0",
+  "private": true,
+  "description": "A calm, readable dark mode for Safari",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test Tests/*.test.*js",
+    "test:webkit": "LUMASHADE_BROWSER=webkit node --test Tests/*.test.*js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromium:
+    name: Test the extension in Chromium
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  launch:
+    name: Test in WebKit and build for Safari
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit chromium
+      - run: npm run test:webkit
+        env:
+          SCREENSHOTS: screenshots
+      - name: Take a screenshot of the popup
+        run: node --test --test-name-pattern=Popup Tests/browser.test.mjs
+        env:
+          SCREENSHOTS: screenshots
+      - name: Build the app
+        run: |
+          xcodebuild -project LumaShade/LumaShade.xcodeproj -scheme LumaShade -configuration Release \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          test -f build/Build/Products/Release/LumaShade.app/Contents/PlugIns/*.appex/Contents/Resources/content.js
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
