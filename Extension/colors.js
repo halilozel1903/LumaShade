@@ -35,6 +35,13 @@
     }
     return white;
   }
+  function average(colors) {
+    if (!colors.length) return null;
+    const sum = colors.reduce((total, c) => ({ r: total.r + c.r, g: total.g + c.g, b: total.b + c.b }), { r: 0, g: 0, b: 0 });
+    return { r: sum.r / colors.length, g: sum.g / colors.length, b: sum.b / colors.length, a: 1 };
+  }
+  /* The colors in the computed value of a gradient. */
+  function stops(gradient) { return gradient.match(/\b(?:rgba?|oklch|oklab|lch|lab|color)\([^()]*\)/gi) || []; }
   function isSingleColor(colors) {
     if (!colors.length) return false;
     const first = colors[0];
@@ -42,7 +49,7 @@
       Math.abs(color.r - first.r), Math.abs(color.g - first.g), Math.abs(color.b - first.b)
     ) <= 36);
   }
-  const api = { parse, css, blend, luminance, contrast, darkBackground, readableForeground, isSingleColor };
+  const api = { parse, css, blend, luminance, contrast, darkBackground, readableForeground, average, stops, isSingleColor };
   scope.LumaColors = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
